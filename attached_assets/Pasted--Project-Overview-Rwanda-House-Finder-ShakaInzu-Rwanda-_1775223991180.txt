@@ -1,0 +1,102 @@
+🏠 Project Overview: Rwanda House Finder (ShakaInzu)
+Rwanda House Finder is a specialized real-estate marketplace designed to eliminate the high costs and inefficiencies of traditional "Commission Agents" (Abamashinyani) in Rwanda. It connects landlords directly with tenants through a verified, map-based, and multilingual interface.
+
+🌍 Multilingual Strategy
+The application will use a Localization (i18n) approach:
+
+Kinyarwanda: For local landlords and residents (e.g., Shaka inzu ikwiye).
+
+English: For professional expats and the East African community.
+
+French: For Francophone visitors and residents.
+
+🛠 Technical Architecture
+Frontend (User Interface)
+Vanilla JS (ES6+): Handling dynamic UI updates and language switching.
+
+CSS3 (Grid/Flexbox): Mobile-first design (most Rwandans browse on phones).
+
+Google Maps API / Leaflet.js: To display house locations visually.
+
+Local Storage: To remember the user's preferred language.
+
+Backend (Server & Database)
+Node.js & Express.js: RESTful API for property management.
+
+SQLite3: Efficient relational database for properties and users.
+
+Socket.io: Real-time alerts when a new house in a specific district is posted.
+
+Multer: For multiple image uploads (Bedroom, Kitchen, Exterior).
+
+📋 Database Schema (Extended)
+Houses Table
+SQL
+CREATE TABLE houses (
+    id TEXT PRIMARY KEY,
+    owner_id TEXT NOT NULL,
+    title_en TEXT, title_kn TEXT, title_fr TEXT, -- Multilingual titles
+    description_en TEXT, description_kn TEXT, description_fr TEXT,
+    price_rwf INTEGER NOT NULL,
+    district TEXT NOT NULL, -- e.g., Gasabo, Kicukiro, Nyarugenge
+    sector TEXT NOT NULL,
+    category TEXT CHECK(category IN ('Apartment', 'House', 'Studio', 'Office')),
+    rooms INTEGER DEFAULT 1,
+    is_furnished BOOLEAN DEFAULT 0,
+    latitude REAL,
+    longitude REAL,
+    whatsapp_number TEXT NOT NULL,
+    created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (owner_id) REFERENCES users (id)
+);
+🚀 Core Features
+1. Smart Filtering (The "Anti-Mashinyani" Filter)
+Users can filter by specific Rwandan administrative levels and budget:
+
+Location: Filter by District (Akarere) and Sector (Umurenge).
+
+Budget: Min and Max price in RWF.
+
+Type: Furnished (Ibirimo ibikoresho) vs. Unfurnished.
+
+2. Map-Based Search
+Instead of scrolling a list, users can see Markers on a map of Kigali (or other cities). Clicking a marker shows a preview of the house and price.
+
+3. One-Click WhatsApp Contact
+Since WhatsApp is the primary communication tool in Rwanda, each post will have a "Contact Landlord" button that opens a pre-filled WhatsApp message:
+
+"Hello, I saw your house in Kanombe on ShakaInzu for 200k. Is it still available?"
+
+4. Language Switcher Logic
+A simple toggle in the Navbar:
+
+JavaScript
+const translations = {
+    kn: { welcome: "Murakaza neza", search: "Shaka inzu..." },
+    en: { welcome: "Welcome", search: "Search houses..." },
+    fr: { welcome: "Bienvenue", search: "Chercher des maisons..." }
+};
+🛣 Development Roadmap
+Phase 1: The UI & Language Setup
+Create the responsive layout.
+
+Implement the language toggle script.
+
+Build the "Property Card" component.
+
+Phase 2: Map & Location Integration
+Integrate Google Maps.
+
+Add a form for landlords to "Drop a pin" on their house location.
+
+Implement District/Sector dropdown menus.
+
+Phase 3: Real-time Notifications
+Use Socket.io to notify users who have "Saved Searches" (e.g., "Notify me if a house under 150k appears in Kicukiro").
+
+🛡 Security & Verification
+Image Watermarking: To prevent agents from stealing landlord photos.
+
+User Ratings: Tenants can rate landlords to build trust.
+
+JWT Authentication: Secure login for property owners.

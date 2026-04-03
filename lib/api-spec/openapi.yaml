@@ -3,13 +3,17 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: ShakaInzu Rwanda House Finder API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: properties
+    description: Property listing operations
+  - name: stats
+    description: Statistics and aggregates
 paths:
   /healthz:
     get:
@@ -24,6 +28,164 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /properties:
+    get:
+      operationId: listProperties
+      tags: [properties]
+      summary: List properties with optional filters
+      parameters:
+        - name: district
+          in: query
+          schema:
+            type: string
+        - name: sector
+          in: query
+          schema:
+            type: string
+        - name: category
+          in: query
+          schema:
+            type: string
+            enum: [Apartment, House, Studio, Office]
+        - name: minPrice
+          in: query
+          schema:
+            type: integer
+        - name: maxPrice
+          in: query
+          schema:
+            type: integer
+        - name: isFurnished
+          in: query
+          schema:
+            type: boolean
+        - name: lang
+          in: query
+          schema:
+            type: string
+            enum: [en, kn, fr]
+            default: en
+      responses:
+        "200":
+          description: List of properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+    post:
+      operationId: createProperty
+      tags: [properties]
+      summary: Create a new property listing
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePropertyBody"
+      responses:
+        "201":
+          description: Property created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /properties/featured:
+    get:
+      operationId: getFeaturedProperties
+      tags: [properties]
+      summary: Get recently added featured properties
+      responses:
+        "200":
+          description: Featured properties
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Property"
+
+  /properties/{id}:
+    get:
+      operationId: getProperty
+      tags: [properties]
+      summary: Get a property by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Property detail
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Property"
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+    delete:
+      operationId: deleteProperty
+      tags: [properties]
+      summary: Delete a property listing
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "204":
+          description: Deleted successfully
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /stats/overview:
+    get:
+      operationId: getStatsOverview
+      tags: [stats]
+      summary: Get aggregate statistics for the platform
+      responses:
+        "200":
+          description: Statistics overview
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StatsOverview"
+
+  /stats/by-district:
+    get:
+      operationId: getStatsByDistrict
+      tags: [stats]
+      summary: Get property counts grouped by district
+      responses:
+        "200":
+          description: Counts per district
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/DistrictStat"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +196,147 @@ components:
       required:
         - status
 
+    Property:
+      type: object
+      properties:
+        id:
+          type: integer
+        titleEn:
+          type: string
+        titleKn:
+          type: string
+        titleFr:
+          type: string
+        descriptionEn:
+          type: ["string", "null"]
+        descriptionKn:
+          type: ["string", "null"]
+        descriptionFr:
+          type: ["string", "null"]
+        priceRwf:
+          type: integer
+        district:
+          type: string
+        sector:
+          type: string
+        category:
+          type: string
+          enum: [Apartment, House, Studio, Office]
+        rooms:
+          type: integer
+        isFurnished:
+          type: boolean
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        whatsappNumber:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - titleEn
+        - titleKn
+        - titleFr
+        - priceRwf
+        - district
+        - sector
+        - category
+        - rooms
+        - isFurnished
+        - whatsappNumber
+        - createdAt
+
+    CreatePropertyBody:
+      type: object
+      properties:
+        titleEn:
+          type: string
+        titleKn:
+          type: string
+        titleFr:
+          type: string
+        descriptionEn:
+          type: ["string", "null"]
+        descriptionKn:
+          type: ["string", "null"]
+        descriptionFr:
+          type: ["string", "null"]
+        priceRwf:
+          type: integer
+        district:
+          type: string
+        sector:
+          type: string
+        category:
+          type: string
+          enum: [Apartment, House, Studio, Office]
+        rooms:
+          type: integer
+        isFurnished:
+          type: boolean
+        latitude:
+          type: ["number", "null"]
+        longitude:
+          type: ["number", "null"]
+        whatsappNumber:
+          type: string
+        imageUrl:
+          type: ["string", "null"]
+      required:
+        - titleEn
+        - titleKn
+        - titleFr
+        - priceRwf
+        - district
+        - sector
+        - category
+        - rooms
+        - isFurnished
+        - whatsappNumber
+
+    StatsOverview:
+      type: object
+      properties:
+        totalListings:
+          type: integer
+        avgPriceRwf:
+          type: integer
+        totalDistricts:
+          type: integer
+        furnishedCount:
+          type: integer
+        unfurnishedCount:
+          type: integer
+      required:
+        - totalListings
+        - avgPriceRwf
+        - totalDistricts
+        - furnishedCount
+        - unfurnishedCount
+
+    DistrictStat:
+      type: object
+      properties:
+        district:
+          type: string
+        count:
+          type: integer
+        avgPriceRwf:
+          type: integer
+      required:
+        - district
+        - count
+        - avgPriceRwf
+
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+      required:
+        - error

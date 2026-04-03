@@ -1,8 +1,8 @@
-# Workspace
+# ShakaInzu - Rwanda House Finder
 
 ## Overview
 
-pnpm workspace monorepo using TypeScript. Each package manages its own dependencies.
+Rwanda's direct real-estate marketplace. Connects landlords with tenants directly — no commission agents (Abamashinyani), no hidden fees. Built for mobile-first users in Rwanda.
 
 ## Stack
 
@@ -10,11 +10,33 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - **Node.js version**: 24
 - **Package manager**: pnpm
 - **TypeScript version**: 5.9
+- **Frontend**: React + Vite (artifacts/shakainzu), Tailwind CSS, shadcn/ui, framer-motion
 - **API framework**: Express 5
 - **Database**: PostgreSQL + Drizzle ORM
 - **Validation**: Zod (`zod/v4`), `drizzle-zod`
 - **API codegen**: Orval (from OpenAPI spec)
 - **Build**: esbuild (CJS bundle)
+- **Routing**: wouter
+- **Forms**: react-hook-form + zod resolver
+
+## Key Features
+
+- Multilingual UI: English, Kinyarwanda, French (language switcher in navbar, persisted in localStorage)
+- Property listings with smart filtering: district, sector, category, price range, furnished/unfurnished
+- Map integration: OpenStreetMap iframe on property detail pages (when lat/lng provided)
+- One-click WhatsApp contact with pre-filled message in the user's language
+- Property submission form for landlords
+- Platform statistics: total listings, average price, district breakdowns
+- Featured properties on homepage
+
+## Architecture
+
+- `artifacts/shakainzu/` — React frontend (Vite, port from $PORT env var)
+- `artifacts/api-server/` — Express API server
+- `lib/db/` — Drizzle schema (propertiesTable)
+- `lib/api-spec/openapi.yaml` — API contract (source of truth)
+- `lib/api-client-react/` — Generated React Query hooks
+- `lib/api-zod/` — Generated Zod validation schemas
 
 ## Key Commands
 
@@ -24,4 +46,23 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/db run push` — push DB schema changes (dev only)
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
-See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+## API Endpoints
+
+- `GET /api/properties` — list with filters (district, sector, category, minPrice, maxPrice, isFurnished)
+- `POST /api/properties` — create listing
+- `GET /api/properties/featured` — 6 most recent listings
+- `GET /api/properties/:id` — property detail
+- `DELETE /api/properties/:id` — remove listing
+- `GET /api/stats/overview` — platform statistics
+- `GET /api/stats/by-district` — grouped counts per district
+
+## Rwanda Districts
+
+Gasabo, Kicukiro, Nyarugenge, Bugesera, Gatsibo, Kayonza, Kirehe, Ngoma, Nyagatare, Rwamagana, Burera, Gakenke, Gicumbi, Musanze, Rulindo, Gisagara, Huye, Kamonyi, Muhanga, Nyamagabe, Nyanza, Nyaruguru, Ruhango, Karongi, Ngororero, Nyabihu, Rubavu, Rutsiro, Rusizi
+
+## Color Palette
+
+- Primary: Terracotta orange (hsl 24 72% 45%)
+- Secondary: Forest green (hsl 152 50% 15%)
+- Background: Warm cream (hsl 38 40% 96%)
+- Font: Plus Jakarta Sans
