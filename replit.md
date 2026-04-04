@@ -23,11 +23,19 @@ Rwanda's direct real-estate marketplace. Connects landlords with tenants directl
 
 - Multilingual UI: English, Kinyarwanda, French (language switcher in navbar, persisted in localStorage)
 - Property listings with smart filtering: district, sector, category, price range, furnished/unfurnished
+- **Interactive map view**: Leaflet.js map on Browse page with color-coded pins per property type; popups with quick info + WhatsApp + View Details CTA
 - Map integration: OpenStreetMap iframe on property detail pages (when lat/lng provided)
 - One-click WhatsApp contact with pre-filled message in the user's language
 - Property submission form for landlords
 - Platform statistics: total listings, average price, district breakdowns
 - Featured properties on homepage
+- 14 seed listings across Kigali (Gasabo, Kicukiro, Nyarugenge), all with GPS coordinates
+
+## Frontend Components
+
+- `PropertyMap` (`src/components/property-map.tsx`) — Leaflet map using dynamic import; SVG color-coded markers; popup cards with WhatsApp CTA; `window.__shakaGoTo(id)` bridge for SPA navigation from popup
+- `PropertyCard` — Grid view card with category gradient, price display, WhatsApp button
+- Toggle in Browse page: Grid view / Map view (framer-motion AnimatePresence transition)
 
 ## Architecture
 
